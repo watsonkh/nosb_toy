@@ -1,0 +1,12 @@
+name: nosb_toy
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python
+  - numpy
+  - scipy
+  # - pyvista
+  # - pip
+  # - pip:
+  #   - 
