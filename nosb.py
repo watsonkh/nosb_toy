@@ -108,7 +108,6 @@ def main():
             f = np.zeros(3)
             for j in neighbors[i]:
                 xi = positions[j] - positions[i]
-                eta = displacements[j] - displacements[i]
                 w = weight(xi)
                 t_i = stress_tensors[i] @ shape_tensors[i] @ xi
                 t_j = stress_tensors[j] @ shape_tensors[j] @ -xi
