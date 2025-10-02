@@ -113,7 +113,7 @@ def main():
                 t_i = stress_tensors[i] @ shape_tensors[i] @ xi
                 t_j = stress_tensors[j] @ shape_tensors[j] @ -xi
                 f += w * (t_i - t_j) * volumes[j]
-            net_forces[i] = f
+            net_forces[i] = f * volumes[i]
 
         # Update displacements with damping (2nd order central difference with viscous damping)
         velocities = ((2-c*dt)*velocities + 2*dt*net_forces/density) / (2+c*dt)
