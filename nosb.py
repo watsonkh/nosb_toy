@@ -122,16 +122,16 @@ def main():
         if step % 5 == 0:
             with open(f'{output_dir}/output_step_{step:04d}.xyz', 'w') as f:
                 f.write(f"{num_points}\n")
-                f.write(f"Properties=pos:R:3:disp:R:3:force:R:3:def_grad:R:9:stress:R:6\n")
+                f.write(f"Properties=pos:R:3:disp:R:3:vel:R:3:force:R:3:def_grad:R:9:stress:R:6\n")
                 for i in range(num_points):
                     x, y, z = positions[i]
                     ux, uy, uz = displacements[i]
+                    vx, vy, vz = velocities[i]
                     fx, fy, fz = net_forces[i]
                     def_grad = deformation_gradients[i].ravel()
                     stress = stress_tensors[i]
                     stress_vals = [stress[0,0], stress[1,1], stress[2,2], stress[1,2], stress[0, 2], stress[0,1]]
-                    f.write(f"{x:.6f} {y:.6f} {z:.6f} {ux:.6f} {uy:.6f} {uz:.6f} {fx:.6f} {fy:.6f} {fz:.6f} " + " ".join(f"{val:.6f}" for val in def_grad) + " " + " ".join(f"{val:.6f}" for val in stress_vals) + "\n")
-
+                    f.write(f"{x:.6f} {y:.6f} {z:.6f} {ux:.6f} {uy:.6f} {uz:.6f} {vx:.6f} {vy:.6f} {vz:.6f} {fx:.6f} {fy:.6f} {fz:.6f} " + " ".join(f"{val:.6f}" for val in def_grad) + " " + " ".join(f"{val:.6f}" for val in stress_vals) + "\n")
 
 def weight(xi):
     """Gaussian weight function"""
