@@ -136,9 +136,8 @@ def main():
 
 def weight(xi):
     """Gaussian weight function"""
-    # re = np.linalg.norm(xi)
-    # return np.exp(-4 * (re**2 / horizon**2))
-    return 1.0
+    re = np.linalg.norm(xi)
+    return np.exp(-4 * (re**2 / horizon**2))
 
 def find_neighbors(positions: np.ndarray):
     """Find neighbors within the horizon and store their index in `neighbors`"""
