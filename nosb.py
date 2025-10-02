@@ -115,6 +115,10 @@ def main():
             net_forces[i] = f * volumes[i]
 
         # Update displacements with damping (2nd order central difference with viscous damping)
+        # Equation 11 in:
+            # Kilic, Bahattin, and Erdogan Madenci. 
+            # "An adaptive dynamic relaxation method for quasi-static simulations using the peridynamic theory."
+            # Theoretical and Applied Fracture Mechanics 53, no. 3 (2010): 194-204.
         velocities = ((2-c*dt)*velocities + 2*dt*net_forces/density) / (2+c*dt)
         displacements += velocities * dt
 
