@@ -114,7 +114,7 @@ def main():
                 f += w * (t_i - t_j) * volumes[j]
             net_forces[i] = f * volumes[i]
 
-        # Update displacements with damping (2nd order central difference with viscous damping)
+        # Integrate displacements with damping (2nd order central difference with viscous damping)
         # Equation 11 in:
             # Kilic, Bahattin, and Erdogan Madenci. 
             # "An adaptive dynamic relaxation method for quasi-static simulations using the peridynamic theory."
