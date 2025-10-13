@@ -39,5 +39,17 @@ Simulation output files will be saved in the `output/` directory as `.xyz` files
 This models the elastic deformation of a cube. The system begins with a cube stretched along the x-axis. The cube returns to it's undeformed state.
 
 <div align="center">
-    <img src="figures/nosb_toy.gif" alt="Simulation Animation">
+    <img src="figures/nosb_toy.gif" alt="Stretched cube returning to undeformed state">
+</div>
+
+With no damping, the cube oscillates indefinitely.
+
+<div align="center">
+    <img src="figures/nosb_toy_nodamping.gif" alt="Stretch cube oscillating indefinitely">
+</div>
+
+With less exaggeration:
+
+<div align="center">
+    <img src="figures/nosb_toy_nodamping_less_exaggeration.gif" alt="Stretch cube subtly oscillating indefinitely">
 </div>
