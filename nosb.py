@@ -126,7 +126,7 @@ def main():
         if step % 5 == 0:
             with open(f'{output_dir}/output_step_{step:04d}.xyz', 'w') as f:
                 f.write(f"{num_points}\n")
-                f.write(f"Properties=pos:R:3:disp:R:3:vel:R:3:force:R:3:def_grad:R:9:stress:R:6\n")
+                f.write(f"Properties=pos:R:3:disp:R:3:velo:R:3:force:R:3:def_grad:R:9:stress:R:6\n")
                 for i in range(num_points):
                     x, y, z = positions[i]
                     ux, uy, uz = displacements[i]
@@ -188,9 +188,9 @@ def linear_elastic_stress(deformation_gradient):
         infinitesimal_strain[0, 0],
         infinitesimal_strain[1, 1],
         infinitesimal_strain[2, 2],
-        2 * infinitesimal_strain[1, 2],
-        2 * infinitesimal_strain[0, 2],
-        2 * infinitesimal_strain[0, 1]
+        infinitesimal_strain[1, 2],
+        infinitesimal_strain[0, 2],
+        infinitesimal_strain[0, 1]
     ])
     stress_voigt = C @ strain_voigt
     # Convert back to tensor form
