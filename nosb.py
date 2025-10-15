@@ -47,6 +47,9 @@ K = np.array([
 ])                      # Tangential compliance tensor
 C = np.linalg.inv(K)    # Tangential stiffness tensor
 
+# Critical stretch failure criteria
+critical_stretch = 0.005
+
 def main():
     # Delete contents of output folder
     output_dir = 'output'
@@ -79,10 +82,11 @@ def main():
 
     # A jagged array of shape (N, M) for neighbors, where M is the number of neighbors for each point
     neighbors = find_neighbors(positions)
+    bonds = [np.ones(len(neighbor_list), dtype=bool) for neighbor_list in neighbors]
 
     # An array of shape (N, 3, 3)
     # Shape tensors only change if bonds break
-    shape_tensors = compute_shape_tensors(positions, neighbors, volumes)
+    shape_tensors = compute_shape_tensors(positions, neighbors, bonds, volumes)
     deformation_gradients = np.zeros_like(shape_tensors)
     stress_tensors = np.zeros_like(shape_tensors)
     
@@ -95,7 +99,9 @@ def main():
         # Find deformation gradients and stress tensors
         for i in range(num_points):
             F = np.zeros((3, 3))
-            for j in neighbors[i]:
+            for idx, j in enumerate(neighbors[i]):
+                if not bonds[i][idx]:
+                    continue
                 xi = positions[j] - positions[i]
                 eta = displacements[j] - displacements[i]
                 w = weight(xi)
@@ -106,7 +112,9 @@ def main():
         # Find net forces once all the stress tensors are known
         for i in range(num_points):
             f = np.zeros(3)
-            for j in neighbors[i]:
+            for idx, j in enumerate(neighbors[i]):
+                if not bonds[i][idx]:
+                    continue
                 xi = positions[j] - positions[i]
                 w = weight(xi)
                 t_i = stress_tensors[i] @ shape_tensors[i] @ xi
@@ -121,6 +129,9 @@ def main():
             # Theoretical and Applied Fracture Mechanics 53, no. 3 (2010): 194-204.
         velocities = ((2-c*dt)*velocities + 2*dt*net_forces/density) / (2+c*dt)
         displacements += velocities * dt
+
+        if break_bonds(positions, displacements, neighbors, bonds):
+            shape_tensors = compute_shape_tensors(positions, neighbors, bonds, volumes)
 
         # Write to extended XYZ files (readable by OVITO)
         if step % 5 == 0:
@@ -164,11 +175,13 @@ def find_neighbors(positions: np.ndarray):
 
     return neighbors
 
-def compute_shape_tensors(positions: np.ndarray, neighbors: list, volumes: np.ndarray):
+def compute_shape_tensors(positions: np.ndarray, neighbors: list, bonds: list, volumes: np.ndarray):
     shape_tensors = np.zeros((positions.shape[0], 3, 3))
     for i in range(positions.shape[0]):
         k = np.zeros((3, 3))
-        for j in neighbors[i]:
+        for idx, j in enumerate(neighbors[i]):
+            if not bonds[i][idx]:
+                continue
             xi = positions[j] - positions[i]
             w = weight(xi)
             k += w * np.outer(xi, xi) * volumes[j]
@@ -200,6 +213,25 @@ def linear_elastic_stress(deformation_gradient):
         [stress_voigt[4], stress_voigt[3], stress_voigt[2]]
     ])
     return stress_tensor
+
+
+def break_bonds(positions: np.ndarray, displacements: np.ndarray, neighbors: list, bonds: list):
+    any_broken = False
+    for i in range(positions.shape[0]):
+        for idx, j in enumerate(neighbors[i]):
+            if not bonds[i][idx]:
+                continue
+            xi = positions[j] - positions[i]
+            eta = displacements[j] - displacements[i]
+            stretch = (np.linalg.norm(xi + eta) - np.linalg.norm(xi) / np.linalg.norm(xi))
+            if stretch > critical_stretch:
+                bonds[i][idx] = False
+                # Also break the bond in the opposite direction
+                if i in neighbors[j]:
+                    j_idx = neighbors[j].index(i)
+                    bonds[j][j_idx] = False
+                any_broken = True
+    return any_broken
 
 
 if __name__ == "__main__":
