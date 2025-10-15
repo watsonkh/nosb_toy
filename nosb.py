@@ -71,7 +71,7 @@ def main():
     # An array of shape (N, 3) where N is the number of points
     positions = np.column_stack((X.ravel(), Y.ravel(), Z.ravel()))
     # displacements = np.zeros_like(positions)
-    intitial_displacements = positions * [0.01, 0.0, 0.0]
+    intitial_displacements = positions * [0.001, 0.0, 0.0]
     displacements = intitial_displacements.copy()
     velocities = np.zeros_like(positions)
     net_forces = np.zeros_like(positions)
